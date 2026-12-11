@@ -1,6 +1,7 @@
 local treesitter_installer = require('custom/treesitter-installer')
 local splits = require('custom.splits')
 local telescope_builtin = require('telescope.builtin')
+local review = require('config.review')
 local conform = require('conform')
 local remapper = require('custom.remapper')
 local maps_picker = require('custom.maps_picker')
@@ -16,8 +17,8 @@ remapper.set_keymap('v', 'K', ":m '<-2<CR>gv=gv", { desc = 'Move line up' })
 remapper.set_keymap('v', 'J', ":m '>+1<CR>gv=gv", { desc = 'Move line down' })
 
 remapper.set_keymap('n', '<leader>bl', buffers.open, { desc = 'Buffers list' })
-remapper.set_keymap('n', '<leader>ff', telescope_builtin.find_files, { desc = 'Find files' })
-remapper.set_keymap('n', '<leader>lg', telescope_builtin.live_grep, { desc = 'Live grep' })
+remapper.set_keymap('n', '<leader>ff', review.find_files, { desc = 'Find files' })
+remapper.set_keymap('n', '<leader>lg', review.live_grep, { desc = 'Live grep' })
 remapper.set_keymap('n', '<leader>rf', telescope_builtin.oldfiles, { desc = 'Recent files' })
 
 remapper.set_keymap('n', '<leader>rn', vim.lsp.buf.rename, { desc = 'Rename symbol' })
@@ -30,17 +31,25 @@ remapper.set_keymap('i', '<C-Space>', vim.lsp.completion.get, { desc = 'Trigger 
 
 remapper.set_keymap('n', '<leader>ld', telescope_builtin.lsp_definitions, { desc = 'Definitions list' })
 remapper.set_keymap('n', '<leader>li', telescope_builtin.lsp_implementations, { desc = 'Implementations list' })
-remapper.set_keymap('n', '<leader>lr', telescope_builtin.lsp_references, { desc = 'References' })
+remapper.set_keymap('n', '<leader>lr', review.references, { desc = 'References' })
 remapper.set_keymap('n', '<leader>lc', telescope_builtin.lsp_incoming_calls, { desc = 'Incoming calls' })
 remapper.set_keymap('n', '<leader>ls', telescope_builtin.lsp_workspace_symbols, { desc = 'Workspace symbols' })
 remapper.set_keymap('n', '<leader>lS', telescope_builtin.lsp_document_symbols, { desc = 'Document symbols' })
 
-remapper.set_keymap('n', '<leader>e', ':Neotree<CR>', { desc = 'Toggle Neotree' })
+remapper.set_keymap('n', 'grr', review.references, { desc = 'Preview LSP references' })
+remapper.set_keymap('n', '<leader>e', function()
+  vim.cmd.Neotree('toggle', 'reveal', 'dir=' .. vim.fn.fnameescape(review.root()))
+end, { desc = 'Toggle project tree and reveal file' })
 
 remapper.set_keymap('n', '<leader>ti', treesitter_installer.install_treesitter_parser,
   { desc = 'Install Treesitter parser' })
 
-remapper.set_keymap('n', '<leader>gd', ':Gitsigns diffthis<CR>', { desc = 'Git diff' })
+remapper.set_keymap('n', '<leader>gd', review.worktree, { desc = 'Review working tree and index' })
+remapper.set_keymap('n', '<leader>gq', '<Cmd>DiffviewClose<CR>', { desc = 'Close review tab' })
+remapper.set_keymap('n', '<leader>gh', '<Cmd>Gitsigns preview_hunk<CR>', { desc = 'Preview hunk' })
+remapper.set_keymap('n', '<leader>gf', '<Cmd>Gitsigns diffthis HEAD<CR>', { desc = 'Current file vs HEAD' })
+remapper.set_keymap('n', ']c', function() review.next_hunk('next') end, { desc = 'Next change' })
+remapper.set_keymap('n', '[c', function() review.next_hunk('prev') end, { desc = 'Previous change' })
 remapper.set_keymap('n', '<leader>gs', ':G<CR>', { desc = 'Fugitive' })
 remapper.set_keymap('n', '<leader>gcm', ':G commit<CR>', { desc = 'Git commit' })
 remapper.set_keymap('n', '<leader>gp', ':G push<CR>', { desc = 'Git push' })
